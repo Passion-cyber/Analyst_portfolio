@@ -1,500 +1,615 @@
 import type { Project } from '@/types/content'
 
 /**
- * ✏️ PLACEHOLDER CONTENT — portfolio projects.
+ * Portfolio projects — John Tochukwu Emmanuel's Quantum Analytics project files
+ * (10 Power BI reports + 4 Excel workbooks, Mar–Apr 2026).
  *
  * Each entry renders a card on the home page AND a full case study at
- * /projects/<slug>. The chart under `caseStudy.chart` is drawn with Recharts:
- * `xKey` names the x-axis field, every `series[].key` must exist in `data`.
+ * /projects/<slug>. Only figures that appear in the source files are used:
  *
- * Add a real screenshot with `thumbnail` (see README → Images); otherwise a
- * generated data-viz thumbnail is drawn from the chart data.
+ * - Excel projects carry the real pivot-table numbers (chart, insights, impact).
+ * - Power BI projects describe what each dashboard visual shows. Their figures
+ *   live in the compressed .pbix data model, so `keyMetric`, `insights`,
+ *   `impact` and `chart` are left out until they're copied from Power BI.
+ *   Optional fields are simply not rendered when missing.
+ *
+ * The chart under `caseStudy.chart` is drawn with Recharts: `xKey` names the
+ * x-axis field, every `series[].key` must exist in `data`. Add a dashboard
+ * screenshot with `thumbnail` (see README → Images) to replace the generated
+ * thumbnail on the card.
  */
+
+const client = 'Quantum Analytics'
+const role = 'Data Analyst Intern'
+
 export const projects: Project[] = [
+  // ── Excel ────────────────────────────────────────────────────────────────
   {
-    slug: 'retail-sales-command-center',
-    title: 'Retail Sales Command Center',
-    category: 'Dashboards',
+    slug: 'retail-sales-analysis',
+    title: 'Retail Sales Analysis',
+    category: 'Excel',
     summary:
-      'A single Power BI command center replacing 14 manual Excel reports for a 60-store retail chain, with drill-downs from region to SKU.',
-    year: 2025,
-    client: 'Northwind Retail Group',
-    role: 'Lead analyst & BI developer',
-    duration: '7 weeks',
-    tools: ['Power BI', 'DAX', 'SQL Server', 'Power Query'],
-    keyMetric: { value: '11 hrs', label: 'reporting time saved per week' },
+      'An Excel dashboard over 1,000 retail transactions showing who buys, what they buy and when — by age group, gender, product category and month.',
+    year: 2026,
+    client,
+    role,
+    tools: ['Excel', 'Excel Tables', 'Pivot Tables', 'Pivot Charts', 'Slicers'],
+    keyMetric: { value: '$456K', label: 'in sales analysed across 1,000 transactions' },
     featured: true,
     links: {},
     caseStudy: {
       problem:
-        'Leadership received 14 different Excel reports every Monday, each built by hand from a different extract. Numbers rarely matched, so meetings were spent debating data instead of decisions, and margin leaks went unnoticed for months.',
+        'A retailer wants to know which customers drive revenue, which product categories they prefer, and how sales move through the year, so it can plan stock and target promotions.',
       dataset: {
-        name: 'POS transactions, inventory snapshots & targets',
-        description: 'Point-of-sale line items joined to product master, store hierarchy, daily inventory and monthly targets.',
-        source: 'SQL Server ERP + finance targets workbook',
-        size: '18.6M rows',
-        timeframe: 'Jan 2023 – Dec 2024',
+        name: 'Retail sales transactions',
+        description:
+          'One row per transaction: date, customer ID, gender, age, product category (Beauty, Clothing, Electronics), quantity, unit price and total amount.',
+        source: 'Retail sales dataset',
+        size: '1,000 transactions',
+        timeframe: 'Jan 2023 – Jan 2024',
       },
       approach: [
-        { title: 'Stakeholder KPI workshop', detail: 'Agreed on 12 core KPIs and one definition for each — the real unlock.' },
-        { title: 'Star-schema model', detail: 'Built a fact/dimension model in SQL Server views to replace ad-hoc extracts.' },
-        { title: 'DAX measures', detail: 'Time-intelligence, like-for-like store growth and margin waterfall measures.' },
-        { title: 'Dashboard & rollout', detail: 'Executive, regional and store views with row-level security and scheduled refresh.' },
+        { title: 'Structure the data', detail: 'Converted the raw sheet into an Excel table so every formula and pivot uses structured references.' },
+        {
+          title: 'Derive analysis fields',
+          detail: 'Banded customers into age groups with IFS (18–29, 30–49, 50+) and extracted month and year from the date with TEXT and YEAR.',
+        },
+        {
+          title: 'Pivot analysis',
+          detail: 'Built pivots for age × gender, monthly sales, units by category, category × age group, spend by quantity and price ranges.',
+        },
+        { title: 'Dashboard', detail: 'Combined the pivot charts on one dashboard sheet with slicers for interactive filtering.' },
       ],
       insights: [
-        'Six stores were discounting 2.3× more than the chain average with no lift in volume.',
-        'Weekend stock-outs on the top 40 SKUs cost an estimated 4% of weekend revenue.',
-        'Like-for-like growth was flat once two new store openings were excluded.',
+        'Customers aged 30–49 are the largest segment, bringing in $189,690, or 42% of all sales.',
+        'Customers aged 50+ are the top electronics buyers ($62,000), ahead of 30–49s ($59,300) and 18–29s ($35,605).',
+        'May was the strongest month ($53,150) and September the weakest ($23,620), less than half of May.',
+        'Spend is close to even by gender: women $232,840 and men $223,160.',
+        'Average transaction value rises from $177 for one item to $707 for four.',
       ],
       impact: [
-        { value: '11 hrs', label: 'manual reporting removed weekly' },
-        { value: '+3.1 pts', label: 'gross margin in two quarters' },
-        { value: '14 → 1', label: 'reports consolidated' },
-      ],
-      chart: {
-        type: 'area',
-        title: 'Monthly revenue vs target (USD)',
-        caption: 'Dashboard went live in June. Gap to target closed as discount policy changed.',
-        xKey: 'month',
-        valueFormat: 'currency',
-        series: [
-          { key: 'revenue', label: 'Revenue', tone: 'primary' },
-          { key: 'target', label: 'Target', tone: 'secondary' },
-        ],
-        data: [
-          { month: 'Jan', revenue: 1.62e6, target: 1.8e6 },
-          { month: 'Feb', revenue: 1.58e6, target: 1.8e6 },
-          { month: 'Mar', revenue: 1.71e6, target: 1.85e6 },
-          { month: 'Apr', revenue: 1.69e6, target: 1.85e6 },
-          { month: 'May', revenue: 1.74e6, target: 1.9e6 },
-          { month: 'Jun', revenue: 1.86e6, target: 1.9e6 },
-          { month: 'Jul', revenue: 1.95e6, target: 1.95e6 },
-          { month: 'Aug', revenue: 2.04e6, target: 1.95e6 },
-          { month: 'Sep', revenue: 2.08e6, target: 2.0e6 },
-          { month: 'Oct', revenue: 2.17e6, target: 2.05e6 },
-          { month: 'Nov', revenue: 2.41e6, target: 2.3e6 },
-          { month: 'Dec', revenue: 2.63e6, target: 2.5e6 },
-        ],
-      },
-    },
-  },
-  {
-    slug: 'customer-churn-prediction',
-    title: 'Customer Churn Early-Warning Model',
-    category: 'Machine Learning',
-    summary:
-      'An XGBoost churn model that flags at-risk subscribers 30 days early, feeding a retention dashboard used daily by the CX team.',
-    year: 2024,
-    client: 'Kudi Finance',
-    role: 'Data analyst & model owner',
-    duration: '10 weeks',
-    tools: ['Python', 'Pandas', 'scikit-learn', 'XGBoost', 'SHAP', 'Power BI'],
-    keyMetric: { value: '−17%', label: 'monthly churn after rollout' },
-    featured: true,
-    links: {},
-    caseStudy: {
-      problem:
-        'The customer experience team only learned a customer had left after they stopped transacting. Retention offers were sent to everyone, wasting budget on customers who were never going to leave.',
-      dataset: {
-        name: 'Customer activity & support history',
-        description: 'Transactions, app sessions, support tickets and product holdings aggregated to a monthly customer snapshot.',
-        source: 'PostgreSQL warehouse + Zendesk export',
-        size: '312K customers · 4.2M events',
-        timeframe: '24 months',
-      },
-      approach: [
-        { title: 'Define churn properly', detail: 'Agreed a behavioural definition (no activity for 45 days) with product and CX.' },
-        { title: 'Feature engineering', detail: '48 features: recency, frequency trends, failed transactions, ticket sentiment.' },
-        { title: 'Model & validate', detail: 'Compared logistic regression, random forest and XGBoost with time-based validation.' },
-        { title: 'Explain & act', detail: 'SHAP reasons per customer surfaced in Power BI so agents knew why someone was at risk.' },
-      ],
-      insights: [
-        'Two failed transactions in a week tripled churn probability — a product bug, not a pricing issue.',
-        'Customers who contacted support and got a reply within 4 hours churned 40% less.',
-        'Top decile of risk scores captured 61% of all churners.',
-      ],
-      impact: [
-        { value: '0.87', label: 'recall on held-out months' },
-        { value: '−17%', label: 'monthly churn rate' },
-        { value: '3.2×', label: 'retention campaign ROI' },
+        { value: '$456,000', label: 'total sales' },
+        { value: '$456', label: 'average transaction value' },
+        { value: '2,514', label: 'units sold' },
       ],
       chart: {
         type: 'line',
-        title: 'Monthly churn rate (%)',
-        caption: 'Model-driven retention campaigns started in month 7.',
+        title: 'Monthly sales (USD)',
+        caption: 'Total sales by month across all categories. Source: SeasonalTrend pivot.',
         xKey: 'month',
-        valueFormat: 'percent',
-        series: [
-          { key: 'churn', label: 'Actual churn', tone: 'primary' },
-          { key: 'baseline', label: 'Forecast without model', tone: 'secondary' },
-        ],
-        data: [
-          { month: 'M1', churn: 6.1, baseline: 6.1 },
-          { month: 'M2', churn: 6.3, baseline: 6.3 },
-          { month: 'M3', churn: 6.0, baseline: 6.2 },
-          { month: 'M4', churn: 6.4, baseline: 6.4 },
-          { month: 'M5', churn: 6.5, baseline: 6.5 },
-          { month: 'M6', churn: 6.6, baseline: 6.6 },
-          { month: 'M7', churn: 6.2, baseline: 6.7 },
-          { month: 'M8', churn: 5.8, baseline: 6.7 },
-          { month: 'M9', churn: 5.6, baseline: 6.8 },
-          { month: 'M10', churn: 5.4, baseline: 6.8 },
-          { month: 'M11', churn: 5.5, baseline: 6.9 },
-          { month: 'M12', churn: 5.3, baseline: 6.9 },
-        ],
-      },
-    },
-  },
-  {
-    slug: 'inventory-supplier-sql-audit',
-    title: 'Inventory & Supplier Performance Audit',
-    category: 'SQL Analysis',
-    summary:
-      'A deep SQL audit of purchasing and stock data that uncovered $420K in slow-moving inventory and ranked every supplier on reliability.',
-    year: 2025,
-    client: 'Northwind Retail Group',
-    role: 'Analyst',
-    duration: '4 weeks',
-    tools: ['PostgreSQL', 'SQL window functions', 'dbt', 'Excel'],
-    keyMetric: { value: '$420K', label: 'excess inventory identified' },
-    featured: true,
-    links: {},
-    caseStudy: {
-      problem:
-        'Warehouses were full yet stores reported stock-outs. Purchasing decisions were made on gut feel and nobody could say which suppliers were reliably late.',
-      dataset: {
-        name: 'Purchase orders, deliveries & stock movements',
-        description: 'Every PO line, goods-received note and stock movement across 3 warehouses and 60 stores.',
-        source: 'ERP PostgreSQL replica',
-        size: '6.4M rows across 11 tables',
-        timeframe: '18 months',
-      },
-      approach: [
-        { title: 'Data profiling', detail: 'Mapped table relationships and fixed 3 broken join keys between POs and receipts.' },
-        { title: 'Inventory ageing', detail: 'Window functions to compute days-on-hand and sell-through per SKU per location.' },
-        { title: 'Supplier scorecard', detail: 'On-time-in-full, lead-time variance and fill rate per supplier in reusable dbt models.' },
-        { title: 'Recommendations', detail: 'Prioritised clearance list and renegotiation shortlist delivered to purchasing.' },
-      ],
-      insights: [
-        '9% of SKUs held 38% of inventory value but sold less than one unit per store per month.',
-        'Three suppliers accounted for 64% of all late deliveries.',
-        'Lead-time variance, not average lead time, drove most stock-outs.',
-      ],
-      impact: [
-        { value: '$420K', label: 'slow-moving stock flagged' },
-        { value: '−28%', label: 'late deliveries after renegotiation' },
-        { value: '22', label: 'reusable dbt models handed over' },
-      ],
-      chart: {
-        type: 'bar',
-        title: 'Late delivery rate by supplier (%)',
-        caption: 'Before vs after quarterly supplier reviews based on the scorecard.',
-        xKey: 'supplier',
-        valueFormat: 'percent',
-        series: [
-          { key: 'before', label: 'Before', tone: 'secondary' },
-          { key: 'after', label: 'After', tone: 'primary' },
-        ],
-        data: [
-          { supplier: 'Sup. A', before: 31, after: 14 },
-          { supplier: 'Sup. B', before: 27, after: 17 },
-          { supplier: 'Sup. C', before: 24, after: 12 },
-          { supplier: 'Sup. D', before: 11, after: 9 },
-          { supplier: 'Sup. E', before: 8, after: 7 },
-          { supplier: 'Sup. F', before: 6, after: 5 },
-        ],
-      },
-    },
-  },
-  {
-    slug: 'patient-records-data-quality',
-    title: 'Patient Records Data-Quality Overhaul',
-    category: 'Data Cleaning',
-    summary:
-      'Cleaned and de-duplicated 410K patient records across 6 states and built a validation pipeline that keeps them clean.',
-    year: 2021,
-    client: 'HealthBridge NGO',
-    role: 'Data analyst',
-    duration: '6 weeks',
-    tools: ['Python', 'Pandas', 'RapidFuzz', 'Great Expectations', 'Excel'],
-    keyMetric: { value: '98.6%', label: 'record accuracy (from 71%)' },
-    featured: true,
-    links: {},
-    caseStudy: {
-      problem:
-        'Field clinics captured patient data on paper and in four different spreadsheet templates. Duplicate patients, invalid dates and inconsistent facility names made programme reporting unreliable for donors.',
-      dataset: {
-        name: 'Maternal health patient visits',
-        description: 'Visit-level records with demographics, facility, visit type and outcomes.',
-        source: '4 spreadsheet templates + DHIS2 export',
-        size: '410K records',
-        timeframe: '2018 – 2021',
-      },
-      approach: [
-        { title: 'Quality audit', detail: 'Profiled every column and quantified issues by type and by facility.' },
-        { title: 'Standardise', detail: 'Unified schemas, date formats and a canonical facility list.' },
-        { title: 'Fuzzy de-duplication', detail: 'Matched patients on name, DOB and phone with RapidFuzz and manual review queues.' },
-        { title: 'Automated validation', detail: 'Great Expectations checks run on every new upload with a readable failure report.' },
-      ],
-      insights: [
-        '1 in 7 records was a duplicate patient, inflating reported reach by 16%.',
-        'Two facilities accounted for half of all invalid dates — a training issue, now fixed.',
-        'Clean data showed antenatal visit completion was 9 pts lower than reported.',
-      ],
-      impact: [
-        { value: '98.6%', label: 'record accuracy' },
-        { value: '58K', label: 'duplicate records merged' },
-        { value: '1 wk → 1 hr', label: 'monthly data prep' },
-      ],
-      chart: {
-        type: 'bar',
-        title: 'Records with issues, by issue type',
-        caption: 'Count of affected records before and after the overhaul.',
-        xKey: 'issue',
-        valueFormat: 'compact',
-        series: [
-          { key: 'before', label: 'Before', tone: 'secondary' },
-          { key: 'after', label: 'After', tone: 'primary' },
-        ],
-        data: [
-          { issue: 'Duplicates', before: 58400, after: 610 },
-          { issue: 'Invalid dates', before: 31200, after: 240 },
-          { issue: 'Missing IDs', before: 22900, after: 1800 },
-          { issue: 'Facility names', before: 17600, after: 0 },
-          { issue: 'Out-of-range', before: 9300, after: 410 },
-        ],
-      },
-    },
-  },
-  {
-    slug: 'loan-default-risk-scoring',
-    title: 'Loan Default Risk Scoring',
-    category: 'Machine Learning',
-    summary:
-      'A transparent credit-risk score for a digital lender that cut 90-day defaults by 22% without shrinking approvals.',
-    year: 2023,
-    client: 'Kudi Finance',
-    role: 'Data analyst',
-    duration: '12 weeks',
-    tools: ['Python', 'scikit-learn', 'LightGBM', 'SQL', 'Tableau'],
-    keyMetric: { value: '−22%', label: '90-day default rate' },
-    links: {},
-    caseStudy: {
-      problem:
-        'The lender approved loans with a rules-based checklist. Defaults were rising, but tightening the rules would have rejected many good borrowers.',
-      dataset: {
-        name: 'Loan applications & repayment history',
-        description: 'Application data, device signals, bureau summaries and full repayment schedules.',
-        source: 'Lending platform database',
-        size: '96K loans',
-        timeframe: '2021 – 2023',
-      },
-      approach: [
-        { title: 'Target & leakage review', detail: 'Defined default as 90+ days past due and removed post-approval features.' },
-        { title: 'Modelling', detail: 'Monotonic-constrained LightGBM vs scorecard logistic regression.' },
-        { title: 'Fairness & stability', detail: 'Checked PSI over time and approval parity across regions.' },
-        { title: 'Policy simulation', detail: 'Simulated approval cut-offs to keep volume flat while lowering risk.' },
-      ],
-      insights: [
-        'Repayment behaviour on the first small loan was the strongest predictor of all.',
-        'The lowest-risk 3 deciles had been declined 12% of the time by the old rules.',
-      ],
-      impact: [
-        { value: '−22%', label: '90-day defaults' },
-        { value: '0.81', label: 'AUC on out-of-time test' },
-        { value: '+6%', label: 'approval rate' },
-      ],
-      chart: {
-        type: 'area',
-        title: 'Default rate by risk decile (%)',
-        caption: 'Decile 1 = lowest predicted risk. The model separates good and bad borrowers sharply.',
-        xKey: 'decile',
-        valueFormat: 'percent',
-        series: [{ key: 'rate', label: 'Observed default rate', tone: 'primary' }],
-        data: [
-          { decile: 'D1', rate: 0.8 },
-          { decile: 'D2', rate: 1.4 },
-          { decile: 'D3', rate: 2.1 },
-          { decile: 'D4', rate: 3.0 },
-          { decile: 'D5', rate: 4.2 },
-          { decile: 'D6', rate: 5.9 },
-          { decile: 'D7', rate: 8.3 },
-          { decile: 'D8', rate: 11.6 },
-          { decile: 'D9', rate: 17.4 },
-          { decile: 'D10', rate: 29.8 },
-        ],
-      },
-    },
-  },
-  {
-    slug: 'marketing-roas-dashboard',
-    title: 'Marketing Spend & ROAS Dashboard',
-    category: 'Dashboards',
-    summary:
-      'A Tableau dashboard unifying Meta, Google and TikTok ad data with Shopify revenue to show true return on ad spend by channel.',
-    year: 2024,
-    client: 'Shoplane',
-    role: 'Freelance analyst',
-    duration: '3 weeks',
-    tools: ['Tableau', 'BigQuery', 'SQL', 'Supermetrics'],
-    keyMetric: { value: '3.4×', label: 'blended ROAS (from 2.1×)' },
-    links: {},
-    caseStudy: {
-      problem:
-        'Each ad platform claimed credit for the same sales, so the founder could not tell which channel actually made money and kept scaling the wrong one.',
-      dataset: {
-        name: 'Ad spend & order data',
-        description: 'Daily spend, clicks and conversions per campaign joined to Shopify orders via UTM tags.',
-        source: 'Meta, Google Ads, TikTok APIs + Shopify',
-        size: '1.1M rows',
-        timeframe: '14 months',
-      },
-      approach: [
-        { title: 'Unify sources', detail: 'Automated daily loads into BigQuery and standardised campaign naming.' },
-        { title: 'Attribution model', detail: 'Position-based attribution on first-party order data instead of platform claims.' },
-        { title: 'Dashboard', detail: 'Channel, campaign and creative views with spend pacing alerts.' },
-      ],
-      insights: [
-        'TikTok drove cheap clicks but only 0.9× ROAS once returns were included.',
-        'Branded Google search was being credited for sales already driven by email.',
-      ],
-      impact: [
-        { value: '3.4×', label: 'blended ROAS' },
-        { value: '−$18K', label: 'wasted monthly spend cut' },
-      ],
-      chart: {
-        type: 'bar',
-        title: 'Monthly spend vs attributed revenue by channel (USD)',
-        xKey: 'channel',
         valueFormat: 'currency',
-        series: [
-          { key: 'spend', label: 'Spend', tone: 'secondary' },
-          { key: 'revenue', label: 'Attributed revenue', tone: 'primary' },
-        ],
+        series: [{ key: 'sales', label: 'Sales', tone: 'primary' }],
         data: [
-          { channel: 'Meta', spend: 24000, revenue: 91000 },
-          { channel: 'Google', spend: 16000, revenue: 62000 },
-          { channel: 'Email', spend: 2000, revenue: 38000 },
-          { channel: 'TikTok', spend: 9000, revenue: 8100 },
-          { channel: 'Affiliates', spend: 5000, revenue: 17500 },
+          { month: 'Jan', sales: 36980 },
+          { month: 'Feb', sales: 44060 },
+          { month: 'Mar', sales: 28990 },
+          { month: 'Apr', sales: 33870 },
+          { month: 'May', sales: 53150 },
+          { month: 'Jun', sales: 36715 },
+          { month: 'Jul', sales: 35465 },
+          { month: 'Aug', sales: 36960 },
+          { month: 'Sep', sales: 23620 },
+          { month: 'Oct', sales: 46580 },
+          { month: 'Nov', sales: 34920 },
+          { month: 'Dec', sales: 44690 },
         ],
       },
     },
   },
   {
-    slug: 'ecommerce-cohort-retention',
-    title: 'E-commerce Cohort Retention Analysis',
-    category: 'SQL Analysis',
+    slug: 'supply-chain-analysis',
+    title: 'Supply Chain Performance Analysis',
+    category: 'Excel',
     summary:
-      'Cohort analysis in BigQuery SQL showing which first purchases create loyal customers — and reshaping the welcome journey around them.',
-    year: 2024,
-    client: 'Shoplane',
-    role: 'Freelance analyst',
-    duration: '2 weeks',
-    tools: ['BigQuery', 'SQL', 'Looker Studio', 'Python'],
-    keyMetric: { value: '+9 pts', label: '90-day repeat purchase rate' },
+      'An Excel dashboard tracking revenue, units, stock, shipping carriers, transport costs and defect rates across 100 beauty-product SKUs.',
+    year: 2026,
+    client,
+    role,
+    tools: ['Excel', 'Excel Tables', 'Pivot Tables', 'Pivot Charts', 'Slicers'],
+    keyMetric: { value: '$578K', label: 'revenue analysed across 100 SKUs' },
+    featured: true,
     links: {},
     caseStudy: {
       problem:
-        'Customer acquisition costs were rising and the team did not know whether new customers came back, or which products created repeat buyers.',
+        'A beauty-products business needs one view of its supply chain: which product lines earn the most, which carriers and transport modes cost the most, and where quality problems show up.',
       dataset: {
-        name: 'Orders & customers',
-        description: 'Order headers and lines with customer IDs, products and discount codes.',
-        source: 'Shopify → BigQuery',
-        size: '540K orders',
-        timeframe: '2 years',
+        name: 'Supply chain records',
+        description:
+          'One row per SKU across haircare, skincare and cosmetics: price, units sold, revenue, stock levels, lead times, shipping carrier and cost, supplier, transport mode, manufacturing cost and defect rate.',
+        source: 'Supply chain dataset',
+        size: '100 SKUs',
       },
       approach: [
-        { title: 'Cohort tables', detail: 'Monthly acquisition cohorts with retention by month since first order in SQL.' },
-        { title: 'First-product analysis', detail: 'Compared retention by category of first purchase and by discount depth.' },
-        { title: 'Recommendation', detail: 'Rebuilt the welcome email flow around the highest-retention starter products.' },
+        { title: 'Structure the data', detail: 'Loaded the records into an Excel table for structured references.' },
+        { title: 'Total cost field', detail: 'Added a calculated column summing shipping, manufacturing and other costs per SKU.' },
+        {
+          title: 'Pivot analysis',
+          detail: 'Pivots for revenue and price by product type, units sold, revenue by carrier, top SKUs by revenue and stock, costs by transport mode and defect rates.',
+        },
+        { title: 'Dashboard', detail: 'Brought the pivot charts together on one dashboard sheet with slicers.' },
       ],
       insights: [
-        'Customers whose first order was a refillable product were 2.4× more likely to return.',
-        'Discounts above 30% on first order attracted one-time buyers.',
+        'Skincare is the biggest line: $241,628 in revenue (42% of the total) from 20,731 units.',
+        'Cosmetics has the highest average price ($57.36) but the lowest revenue ($161,521).',
+        'Carrier B handles the most revenue ($250,095, 43%) and also has the highest total shipping cost.',
+        'Road transport has the highest average defect rate (2.62) and air the lowest (1.82).',
+        'Sea is the cheapest transport mode by total cost ($7,103 against $16,048 for road).',
       ],
       impact: [
-        { value: '+9 pts', label: '90-day repeat rate' },
-        { value: '+14%', label: 'customer lifetime value' },
-      ],
-      chart: {
-        type: 'line',
-        title: 'Share of cohort still purchasing (%)',
-        caption: 'Average of cohorts before vs after the new welcome journey.',
-        xKey: 'month',
-        valueFormat: 'percent',
-        series: [
-          { key: 'before', label: 'Before', tone: 'secondary' },
-          { key: 'after', label: 'After', tone: 'primary' },
-        ],
-        data: [
-          { month: 'M0', before: 100, after: 100 },
-          { month: 'M1', before: 31, after: 38 },
-          { month: 'M2', before: 22, after: 30 },
-          { month: 'M3', before: 18, after: 27 },
-          { month: 'M4', before: 15, after: 24 },
-          { month: 'M5', before: 13, after: 22 },
-          { month: 'M6', before: 12, after: 21 },
-        ],
-      },
-    },
-  },
-  {
-    slug: 'survey-data-pipeline',
-    title: 'Automated Survey Data Pipeline',
-    category: 'Data Cleaning',
-    summary:
-      'An Excel Power Query + Python pipeline that turned a 40-hour monthly survey clean-up into a 2-hour, one-click process.',
-    year: 2021,
-    client: 'HealthBridge NGO',
-    role: 'Junior data analyst',
-    duration: '5 weeks',
-    tools: ['Excel', 'Power Query', 'Python', 'KoboToolbox'],
-    keyMetric: { value: '40 → 2 hrs', label: 'monthly processing time' },
-    links: {},
-    caseStudy: {
-      problem:
-        'Monthly household surveys arrived from 120 enumerators in slightly different formats. Two staff spent a full week every month cleaning them by hand before any analysis could start.',
-      dataset: {
-        name: 'Household health surveys',
-        description: 'Repeated monthly surveys with ~180 questions, skip logic and free-text fields.',
-        source: 'KoboToolbox exports',
-        size: '~9K responses / month',
-        timeframe: '14 survey waves',
-      },
-      approach: [
-        { title: 'Codebook', detail: 'Built a single codebook with valid ranges, skip logic and label mappings.' },
-        { title: 'Power Query pipeline', detail: 'One-click refresh that standardises, validates and appends each wave.' },
-        { title: 'Python checks', detail: 'Outlier and enumerator-level anomaly detection with an exceptions report.' },
-      ],
-      insights: [
-        'Four enumerators produced 70% of inconsistent responses — targeted retraining fixed it.',
-        'Standardised outputs allowed wave-on-wave trend reporting for the first time.',
-      ],
-      impact: [
-        { value: '95%', label: 'less processing time' },
-        { value: '14', label: 'waves processed without rework' },
+        { value: '$577,605', label: 'total revenue' },
+        { value: '46,099', label: 'units sold' },
+        { value: '3', label: 'carriers compared' },
       ],
       chart: {
         type: 'bar',
-        title: 'Hours spent cleaning each survey wave',
-        caption: 'Pipeline introduced at wave 5.',
-        xKey: 'wave',
+        title: 'Revenue by product type (USD)',
+        caption: 'Source: ProductType pivot.',
+        xKey: 'product',
+        valueFormat: 'currency',
+        series: [{ key: 'revenue', label: 'Revenue', tone: 'primary' }],
+        data: [
+          { product: 'Cosmetics', revenue: 161521 },
+          { product: 'Haircare', revenue: 174455 },
+          { product: 'Skincare', revenue: 241628 },
+        ],
+      },
+    },
+  },
+  {
+    slug: 'car-insurance-claims-analysis',
+    title: 'Car Insurance Claims Analysis',
+    category: 'Excel',
+    summary:
+      'An Excel analysis of 37,542 car insurance policies testing which factors (coverage zone, income, education, car make and colour) relate to claim frequency and claim size.',
+    year: 2026,
+    client,
+    role,
+    tools: ['Excel', 'Excel Tables', 'Pivot Tables', 'Pivot Charts', 'Slicers'],
+    keyMetric: { value: '37,542', label: 'insurance policies analysed' },
+    featured: true,
+    links: {},
+    caseStudy: {
+      problem:
+        'An insurer wants to know which policyholder and vehicle characteristics are linked to more frequent or larger claims, to inform pricing and risk segmentation.',
+      dataset: {
+        name: 'Car insurance policies',
+        description:
+          'One row per policy: birthdate, marital status, gender, education, household income, car use, car make, model, colour and year, coverage zone, claim frequency and claim amount.',
+        source: 'Car insurance policies dataset',
+        size: '37,542 policies',
+      },
+      approach: [
+        { title: 'Structure the data', detail: 'Converted the policies into an Excel table.' },
+        {
+          title: 'Derive segments',
+          detail: 'Grouped household income into four bands with IFS and flagged households with kids driving with IF.',
+        },
+        {
+          title: 'Pivot analysis',
+          detail: 'Pivots for car use by gender, claims by car make, education level, car colour, coverage zone and income group.',
+        },
+        { title: 'Dashboard', detail: 'Combined the pivot charts on a dashboard sheet with slicers.' },
+      ],
+      insights: [
+        'Average claim size barely changes by coverage zone, from $49,778 (rural) to $50,378 (urban), about 1%.',
+        'Income has no meaningful effect: average claim frequency sits between 0.508 and 0.516 for every band.',
+        'Indigo cars have the highest average claim frequency (0.553), red cars the lowest (0.509).',
+        '80% of policies are for private use (30,060) and 20% commercial (7,482).',
+        '29% of policyholders have kids who drive (10,857 policies).',
+      ],
+      impact: [
+        { value: '$50,029', label: 'average claim amount' },
+        { value: '0.51', label: 'average claim frequency' },
+        { value: '50 / 50', label: 'gender split of policyholders' },
+      ],
+      chart: {
+        type: 'bar',
+        title: 'Average claim amount by coverage zone (USD)',
+        caption: 'Claim size is almost identical in every zone. Source: CoverageZone pivot.',
+        xKey: 'zone',
+        valueFormat: 'currency',
+        series: [{ key: 'claim', label: 'Average claim', tone: 'primary' }],
+        data: [
+          { zone: 'Highly Rural', claim: 49998 },
+          { zone: 'Rural', claim: 49778 },
+          { zone: 'Suburban', claim: 50125 },
+          { zone: 'Urban', claim: 50378 },
+          { zone: 'Highly Urban', claim: 49861 },
+        ],
+      },
+    },
+  },
+  {
+    slug: 'investment-preference-survey',
+    title: 'Investment Preference Survey Analysis',
+    category: 'Excel',
+    summary:
+      'An Excel dashboard analysing a 40-person investment survey: preferred investment avenues by gender, age profile, what drives decisions, and savings goals.',
+    year: 2026,
+    client,
+    role,
+    tools: ['Excel', 'Excel Tables', 'Pivot Tables', 'Pivot Charts', 'Slicers'],
+    keyMetric: { value: '45%', label: 'of respondents prefer mutual funds' },
+    links: {},
+    caseStudy: {
+      problem:
+        'Understand how young working adults choose where to invest: which products they prefer, what influences them and what they are saving for.',
+      dataset: {
+        name: 'Investment preference survey',
+        description:
+          'Survey responses covering gender, age, rankings of eight investment avenues, influencing factor, objective, purpose, investment duration, monitoring frequency, expected returns and savings objective.',
+        source: 'Investment survey dataset',
+        size: '40 respondents',
+      },
+      approach: [
+        { title: 'Structure the data', detail: 'Converted the responses into an Excel table.' },
+        { title: 'Age bands', detail: 'Grouped respondents into three age bands (21–25, 26–30, 31–35) with IFS.' },
+        {
+          title: 'Pivot analysis',
+          detail: 'Pivots for preferred avenue by gender, age distribution, influencing factors by age, savings objective by duration and mutual fund expectations.',
+        },
+        { title: 'Dashboard', detail: 'Pivot charts and slicers on a single dashboard sheet.' },
+      ],
+      insights: [
+        'Mutual funds are the most preferred avenue for both women (8 of 15) and men (10 of 25).',
+        'Returns are the main influencing factor for 25 of 40 respondents; risk for 14.',
+        'More than half the respondents (21) are aged 26–30.',
+        'Retirement is the top savings objective (24 respondents), ahead of health care (13).',
+        '60% cite better returns as their reason for choosing mutual funds; 33% cite diversification.',
+      ],
+      impact: [
+        { value: '40', label: 'survey respondents' },
+        { value: '63%', label: 'chose returns as the main factor' },
+        { value: '60%', label: 'saving mainly for retirement' },
+      ],
+      chart: {
+        type: 'bar',
+        title: 'Preferred investment avenue by gender (respondents)',
+        caption: 'Source: AvenueByGender pivot.',
+        xKey: 'avenue',
         valueFormat: 'number',
-        series: [{ key: 'hours', label: 'Hours', tone: 'primary' }],
+        series: [
+          { key: 'male', label: 'Male', tone: 'primary' },
+          { key: 'female', label: 'Female', tone: 'secondary' },
+        ],
         data: [
-          { wave: 'W1', hours: 41 },
-          { wave: 'W2', hours: 38 },
-          { wave: 'W3', hours: 43 },
-          { wave: 'W4', hours: 40 },
-          { wave: 'W5', hours: 12 },
-          { wave: 'W6', hours: 5 },
-          { wave: 'W7', hours: 3 },
-          { wave: 'W8', hours: 2 },
-          { wave: 'W9', hours: 2 },
-          { wave: 'W10', hours: 2 },
+          { avenue: 'Mutual Fund', male: 10, female: 8 },
+          { avenue: 'Equity', male: 7, female: 3 },
+          { avenue: 'Fixed Deposits', male: 6, female: 3 },
+          { avenue: 'PPF', male: 2, female: 1 },
         ],
       },
+    },
+  },
+
+  // ── Power BI ─────────────────────────────────────────────────────────────
+  {
+    slug: 'us-international-air-traffic',
+    title: 'U.S. International Air Traffic Analysis',
+    category: 'Power BI',
+    summary:
+      'A Power BI dashboard on U.S. international passenger traffic: the busiest airports, flight frequency over time and the split between scheduled and charter passengers.',
+    year: 2026,
+    client,
+    role,
+    tools: ['Power BI'],
+    links: {},
+    caseStudy: {
+      problem:
+        'Which airports handle the most international passengers, how flight activity changes over the years and months, and how much traffic is scheduled versus charter.',
+      dataset: {
+        name: 'International report — passengers',
+        description:
+          'Monthly records of international passenger traffic by U.S. gateway airport, foreign airport and carrier, with scheduled, charter and total passenger counts.',
+        source: 'U.S. international air traffic dataset',
+      },
+      approach: [
+        { title: 'Load and model', detail: 'Loaded the passenger report into Power BI and used the date hierarchy for year and month analysis.' },
+        { title: 'Build the visuals', detail: 'Ranked airports with bar charts, tracked flight frequency with a line chart and split traffic by type with a pie chart.' },
+        { title: 'Interactivity', detail: 'Added a date slicer so every visual can be filtered to a period.' },
+      ],
+      visuals: [
+        'Top 10 busiest foreign airports by total passengers',
+        'Top 10 U.S. gateway airports by total passengers',
+        'Flight frequency by year and month',
+        'Distribution of passengers: scheduled vs charter',
+        'KPI cards for total and charter passengers',
+      ],
+    },
+  },
+  {
+    slug: 'airplane-crashes-and-fatalities',
+    title: 'Airplane Crashes and Fatalities',
+    category: 'Power BI',
+    summary:
+      'A Power BI dashboard on historical air crashes: fatalities by aircraft type, operator, location and time of day, with crash routes on a map.',
+    year: 2026,
+    client,
+    role,
+    tools: ['Power BI'],
+    links: {},
+    caseStudy: {
+      problem:
+        'Which aircraft types, operators and locations account for the most air-crash fatalities, and at what time of day crashes are most deadly.',
+      dataset: {
+        name: 'Airplane crashes and fatalities',
+        description:
+          'One row per crash: date, time, location, operator, route, aircraft type, people aboard, fatalities and ground fatalities.',
+        source: 'Airplane crashes and fatalities dataset',
+      },
+      approach: [
+        { title: 'Prepare the data', detail: 'Loaded the crash records and added a time-frame field to group crashes by part of the day.' },
+        { title: 'Build the visuals', detail: 'Ranked aircraft types, countries and operators by fatalities and mapped crash routes.' },
+        { title: 'Headline KPIs', detail: 'Added cards for total fatalities, people aboard and ground fatalities.' },
+      ],
+      visuals: [
+        'Map of crash routes',
+        'Top 10 aircraft types by fatalities',
+        'Top 10 countries by fatalities',
+        'Top 5 operators by fatalities',
+        'Fatalities by time frame (donut)',
+        'KPI cards: total fatalities, people aboard, ground fatalities',
+      ],
+    },
+  },
+  {
+    slug: 'amazon-ecommerce-sales',
+    title: 'Amazon E-Commerce Sales',
+    category: 'Power BI',
+    summary:
+      'A Power BI dashboard on 1,465 Amazon products across 9 categories: ratings, review volume, discounts and prices.',
+    year: 2026,
+    client,
+    role,
+    tools: ['Power BI'],
+    keyMetric: { value: '48%', label: 'average discount across 1,465 products' },
+    links: {},
+    caseStudy: {
+      problem:
+        'Which product categories attract the most reviews and the best ratings, and how deep the discounts are across the catalogue.',
+      dataset: {
+        name: 'Amazon product sales',
+        description: 'Product listings with category, actual and discounted price, discount percentage, rating, rating count and reviewer details.',
+        source: 'Amazon sales dataset',
+        size: '1,465 products · 9 categories',
+      },
+      approach: [
+        { title: 'Load and prepare', detail: 'Loaded the product listings into Power BI.' },
+        { title: 'Build the visuals', detail: 'Compared ratings, review counts and discounted prices by product and category.' },
+        { title: 'Interactivity', detail: 'Added a product slicer to drill into individual items.' },
+      ],
+      visuals: [
+        'Ratings by product',
+        'Rating count by category',
+        'Discounted price by category',
+        'Rating count by reviewer',
+        'Actual price by user',
+        'KPI tiles: total products, average discount, number of categories',
+      ],
+      impact: [
+        { value: '1,465', label: 'products' },
+        { value: '48%', label: 'average discount' },
+        { value: '9', label: 'categories' },
+      ],
+    },
+  },
+  {
+    slug: 'hotel-booking-analysis',
+    title: 'Hotel Booking Analysis',
+    category: 'Power BI',
+    summary:
+      'A Power BI dashboard on hotel reservations: guests by country, special requests, average daily rate, families with children and stays by hotel type.',
+    year: 2026,
+    client,
+    role,
+    tools: ['Power BI'],
+    links: {},
+    caseStudy: {
+      problem:
+        'Where hotel guests come from, which guests bring families or make special requests, and how stays and daily rates differ between hotel types.',
+      dataset: {
+        name: 'Hotel bookings',
+        description:
+          'Reservations with hotel type, arrival month, country, guest counts (adults, children, babies), week and weekend nights, average daily rate (ADR) and special requests.',
+        source: 'Hotel booking dataset',
+      },
+      approach: [
+        { title: 'Prepare the data', detail: 'Added calculated fields for total nights, total guests and children plus babies per booking.' },
+        { title: 'Build the visuals', detail: 'Ranked countries and customers and compared hotel types.' },
+        { title: 'Interactivity', detail: 'Added an arrival-month slicer.' },
+      ],
+      visuals: [
+        'Top 5 countries by number of guests',
+        'Special requests by country',
+        'Average daily rate (ADR) by customer',
+        'Top 10 customers travelling with children and babies',
+        'Week-night stays by hotel type (donut)',
+        'KPI cards for total ADR and total nights',
+      ],
+    },
+  },
+  {
+    slug: 'tata-online-retail',
+    title: 'TATA Online Retail Sales',
+    category: 'Power BI',
+    summary:
+      'A Power BI dashboard on online retail transactions: revenue by product, country and customer, and the best-selling products by quantity.',
+    year: 2026,
+    client,
+    role,
+    tools: ['Power BI'],
+    links: {},
+    caseStudy: {
+      problem: 'Which products, countries and customers generate the most revenue for an online retailer, and which products sell in the highest volumes.',
+      dataset: {
+        name: 'Online retail transactions',
+        description: 'Invoice lines with product description, quantity, unit price, customer ID, country and date.',
+        source: 'TATA online retail dataset',
+      },
+      approach: [
+        { title: 'Prepare the data', detail: 'Added a revenue field (quantity × unit price) to every invoice line.' },
+        { title: 'Build the visuals', detail: 'Ranked products, countries and customers by revenue and products by quantity.' },
+        { title: 'Interactivity', detail: 'Added a date slicer.' },
+      ],
+      visuals: ['Revenue by product', 'Revenue by country', 'Revenue by customer', 'Quantity sold by product'],
+    },
+  },
+  {
+    slug: 'womens-clothing-ecommerce',
+    title: "Women's Clothing E-Commerce Reviews",
+    category: 'Power BI',
+    summary:
+      "A Power BI dashboard on women's clothing reviews: recommendations by division and department, ratings by clothing class and positive feedback by age group.",
+    year: 2026,
+    client,
+    role,
+    tools: ['Power BI'],
+    links: {},
+    caseStudy: {
+      problem: 'Which clothing divisions, departments and classes customers recommend and rate highly, and which age groups leave the most positive feedback.',
+      dataset: {
+        name: "Women's clothing e-commerce reviews",
+        description:
+          'Customer reviews with age, rating, recommended flag, positive feedback count, division, department and class name.',
+        source: "Women's clothing e-commerce dataset",
+      },
+      approach: [
+        { title: 'Prepare the data', detail: 'Added age-category and rating-category fields to group reviewers and scores.' },
+        { title: 'Build the visuals', detail: 'Compared recommendations, ratings and positive feedback across product groups and ages.' },
+        { title: 'Interactivity', detail: 'Added a division slicer.' },
+      ],
+      visuals: [
+        'Recommendations by division (pie)',
+        'Positive feedback by age category (pie)',
+        'Rating category by clothing class',
+        'Recommendations by department',
+        'KPI cards for total recommendations and leading class and department',
+      ],
+    },
+  },
+  {
+    slug: 'health-insurance-coverage',
+    title: 'U.S. Health Insurance Coverage',
+    category: 'Power BI',
+    summary:
+      'A Power BI dashboard comparing U.S. states on uninsured-rate change, marketplace coverage, Medicaid expansion and tax credits.',
+    year: 2026,
+    client,
+    role,
+    tools: ['Power BI'],
+    links: {},
+    caseStudy: {
+      problem: 'How health insurance coverage changed across U.S. states, and how marketplace enrolment, Medicaid expansion and tax credits differ by state.',
+      dataset: {
+        name: 'Health insurance coverage by state',
+        description:
+          'State-level figures: uninsured rate change (2010–2015), health insurance coverage change (2015–2016), marketplace coverage (2016), Medicaid expansion status (2016) and average monthly tax credit (2016).',
+        source: 'U.S. health insurance dataset',
+        timeframe: '2010 – 2016',
+      },
+      approach: [
+        { title: 'Prepare the data', detail: 'Added a percentage increase/decrease field for coverage change.' },
+        { title: 'Build the visuals', detail: 'Compared states on coverage change, marketplace enrolment and Medicaid expansion.' },
+        { title: 'Interactivity', detail: 'Added a state slicer and a detail table.' },
+      ],
+      visuals: [
+        'Uninsured rate change by state (2010–2015)',
+        'Marketplace health insurance coverage by state (2016)',
+        'Medicaid expansion by state (2016)',
+        'State table: tax credit, coverage change and % increase/decrease',
+      ],
+    },
+  },
+  {
+    slug: 'mental-health-disorders',
+    title: 'Mental Health Disorders',
+    category: 'Power BI',
+    summary:
+      'A Power BI dashboard on global mental health: prevalence of six disorders, male vs female prevalence, depression cases and suicide rates by year.',
+    year: 2026,
+    client,
+    role,
+    tools: ['Power BI'],
+    links: {},
+    caseStudy: {
+      problem: 'How common different mental health disorders are, how prevalence differs between men and women, and how depression relates to suicide rates over time.',
+      dataset: {
+        name: 'Mental health and depression disorders',
+        description:
+          'Country-level tables combined in one model: prevalence (%) of anxiety, depression, bipolar, eating, drug-use and alcohol-use disorders; prevalence by sex; population; depression cases; and suicide rates per 100,000.',
+        source: 'Mental health disorders dataset',
+      },
+      approach: [
+        { title: 'Model the data', detail: 'Combined four related tables in one Power BI model.' },
+        { title: 'Build the visuals', detail: 'Compared disorder prevalence, population, sex differences and depression against suicide rates.' },
+        { title: 'Interactivity', detail: 'Added a year slicer.' },
+      ],
+      visuals: [
+        'Prevalence of six disorders (funnel)',
+        'Population by country',
+        'Prevalence in males vs females (pie)',
+        'Depression cases vs suicide rate (donut)',
+      ],
+    },
+  },
+  {
+    slug: 'global-government-debt',
+    title: 'Global Government Debt',
+    category: 'Power BI',
+    summary: 'A Power BI dashboard comparing central government debt across countries over four eras, from 1950 to 2022.',
+    year: 2026,
+    client,
+    role,
+    tools: ['Power BI'],
+    links: {},
+    caseStudy: {
+      problem: 'How central government debt has changed across countries from the post-war era to today.',
+      dataset: {
+        name: 'Central government debt',
+        description: 'Central government debt by country and indicator, grouped into four periods: 1950–1970, 1971–1990, 1991–2010 and 2011–2022.',
+        source: 'Global debt dataset',
+        timeframe: '1950 – 2022',
+      },
+      approach: [
+        { title: 'Prepare the data', detail: 'Organised the debt figures into four historical periods for comparison.' },
+        { title: 'Build the visuals', detail: 'One chart per period plus a country comparison across all four.' },
+        { title: 'Interactivity', detail: 'Added a country slicer.' },
+      ],
+      visuals: [
+        'Debt by indicator for each period (1950–1970, 1971–1990, 1991–2010, 2011–2022)',
+        'Average debt per country across all four periods',
+      ],
+    },
+  },
+  {
+    slug: 'supply-chain-ghg-emissions',
+    title: 'Supply Chain Greenhouse Gas Emissions',
+    category: 'Power BI',
+    summary: 'A Power BI dashboard comparing supply chain greenhouse gas emission factors across U.S. industries (2017 NAICS).',
+    year: 2026,
+    client,
+    role,
+    tools: ['Power BI'],
+    links: {},
+    caseStudy: {
+      problem: 'Which industries have the highest supply chain emission factors, and how much the margins add to them.',
+      dataset: {
+        name: 'Supply chain GHG emission factors',
+        description:
+          'Emission factors per 2017 NAICS industry: supply chain emission factors with and without margins, and the margins themselves, plus summary statistics (average, minimum, median).',
+        source: 'Supply chain GHG emission factors dataset',
+      },
+      approach: [
+        { title: 'Model the data', detail: 'Related the emission factors to a summary-statistics table by industry.' },
+        { title: 'Build the visuals', detail: 'Compared industries on factors with and without margins and on average, minimum and median values.' },
+        { title: 'Interactivity', detail: 'Added an industry slicer and a detail table.' },
+      ],
+      visuals: [
+        'Industry table: factors without margins, margins and factors with margins',
+        'Average, minimum and median emission factor by industry (combo chart)',
+        'Emission factor without margins by industry',
+        'KPI cards for total emission factors',
+      ],
     },
   },
 ]

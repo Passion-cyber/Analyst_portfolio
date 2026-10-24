@@ -58,7 +58,7 @@ export function HeroVisual({ className }: { className?: string }) {
   const show3D = canRender3D && mounted
 
   return (
-    <div ref={ref} className={cn('relative h-full w-full mask-feather', className)}>
+    <div ref={ref} className={cn('relative h-full w-full dark:mask-feather', className)}>
       <StaticHeroVisual
         className={cn('absolute inset-0 transition-opacity duration-1000', show3D && ready ? 'opacity-0' : 'opacity-100')}
       />

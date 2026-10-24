@@ -19,7 +19,7 @@ const app = (
 const pathname = location.pathname.replace(/(.)\/+$/, '$1')
 const prerendered = container.dataset.path
 const matches =
-  prerendered === pathname || (prerendered === '/404' && pathname !== '/' && !pathname.startsWith('/projects/'))
+  prerendered === pathname || (prerendered === '/404' && pathname !== '/' && pathname !== '/projects' && !pathname.startsWith('/projects/'))
 
 if (container.hasChildNodes() && matches) {
   preloadRoute(pathname).finally(() => hydrateRoot(container, app))

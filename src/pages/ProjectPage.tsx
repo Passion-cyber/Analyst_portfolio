@@ -18,14 +18,30 @@ import { ErrorState, FallbackNotice } from '@/components/ui/States'
 // Recharts is only downloaded on case-study pages.
 const ResultsChart = lazy(() => import('@/components/projects/ResultsChart'))
 
-const chapters = [
+type ChapterId = 'problem' | 'dataset' | 'approach' | 'results' | 'insights' | 'impact'
+
+const allChapters: { id: ChapterId; label: string }[] = [
   { id: 'problem', label: 'The problem' },
   { id: 'dataset', label: 'The dataset' },
   { id: 'approach', label: 'Approach' },
   { id: 'results', label: 'Results' },
   { id: 'insights', label: 'Key insights' },
-  { id: 'impact', label: 'Business impact' },
+  { id: 'impact', label: 'Key figures' },
 ]
+
+/** Optional sections are skipped when the project has no content for them. */
+function chaptersFor(project: Project) {
+  const cs = project.caseStudy
+  const present: Record<ChapterId, boolean> = {
+    problem: true,
+    dataset: true,
+    approach: true,
+    results: Boolean(cs.chart || cs.visuals?.length),
+    insights: Boolean(cs.insights?.length),
+    impact: Boolean(cs.impact?.length),
+  }
+  return allChapters.filter((c) => present[c.id])
+}
 
 function Chapter({ id, index, title, children }: { id: string; index: number; title: string; children: ReactNode }) {
   return (
@@ -63,11 +79,21 @@ function CaseStudy({ project, all }: { project: Project; all: Project[] }) {
   const next = all.length > 1 ? all[(position + 1) % all.length] : null
 
   const pageMeta = useMemo(() => projectMeta(project, env.siteUrl), [project])
+  const chapters = chaptersFor(project)
+  const indexOf = (id: ChapterId) => chapters.findIndex((c) => c.id === id) + 1
+  const datasetFacts: [string, string][] = []
+  for (const [label, value] of [
+    ['Source', cs.dataset.source],
+    ['Size', cs.dataset.size],
+    ['Timeframe', cs.dataset.timeframe],
+  ] as const) {
+    if (value) datasetFacts.push([label, value])
+  }
 
   const meta = [
     { label: 'Client', value: project.client },
     { label: 'Role', value: project.role },
-    { label: 'Timeline', value: `${project.duration} · ${project.year}` },
+    { label: 'Timeline', value: project.duration ? `${project.duration} · ${project.year}` : String(project.year) },
     { label: 'Category', value: project.category },
   ]
 
@@ -81,7 +107,7 @@ function CaseStudy({ project, all }: { project: Project; all: Project[] }) {
           {/* Above the fold: CSS-only entrance so the title paints before JS (fast LCP). */}
           <div className="animate-nudge-up">
             <Link
-              to="/#projects"
+              to="/projects"
               className="group inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-fg"
             >
               <ArrowLeft aria-hidden="true" className="size-4 transition-transform group-hover:-translate-x-0.5" />
@@ -139,26 +165,24 @@ function CaseStudy({ project, all }: { project: Project; all: Project[] }) {
 
         <div className="min-w-0 space-y-20">
           {/* Headline result */}
-          <Reveal className="relative overflow-hidden rounded-3xl border border-accent/30 bg-surface p-8 sm:p-10">
-            <p className="font-mono text-xs tracking-[0.2em] text-subtle uppercase">Headline result</p>
-            <p className="mt-3 font-mono text-5xl font-semibold text-accent tabular sm:text-7xl">{project.keyMetric.value}</p>
-            <p className="mt-2 text-lg text-fg">{project.keyMetric.label}</p>
-          </Reveal>
+          {project.keyMetric && (
+            <Reveal className="relative overflow-hidden rounded-3xl border border-accent/30 bg-surface p-8 sm:p-10">
+              <p className="font-mono text-xs tracking-[0.2em] text-subtle uppercase">Headline result</p>
+              <p className="mt-3 font-mono text-5xl font-semibold text-accent tabular sm:text-7xl">{project.keyMetric.value}</p>
+              <p className="mt-2 text-lg text-fg">{project.keyMetric.label}</p>
+            </Reveal>
+          )}
 
-          <Chapter id="problem" index={1} title="The problem">
+          <Chapter id="problem" index={indexOf('problem')} title="The problem">
             <p className="max-w-3xl text-lg leading-relaxed text-muted">{cs.problem}</p>
           </Chapter>
 
-          <Chapter id="dataset" index={2} title="The dataset">
+          <Chapter id="dataset" index={indexOf('dataset')} title="The dataset">
             <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8">
               <h3 className="text-lg font-semibold">{cs.dataset.name}</h3>
               <p className="mt-2 text-muted">{cs.dataset.description}</p>
               <dl className="mt-6 grid gap-4 border-t border-line pt-6 sm:grid-cols-3">
-                {[
-                  ['Source', cs.dataset.source],
-                  ['Size', cs.dataset.size],
-                  ['Timeframe', cs.dataset.timeframe],
-                ].map(([label, value]) => (
+                {datasetFacts.map(([label, value]) => (
                   <div key={label}>
                     <dt className="font-mono text-[0.65rem] tracking-[0.2em] text-subtle uppercase">{label}</dt>
                     <dd className="mt-1 font-mono text-sm text-fg">{value}</dd>
@@ -168,7 +192,7 @@ function CaseStudy({ project, all }: { project: Project; all: Project[] }) {
             </div>
           </Chapter>
 
-          <Chapter id="approach" index={3} title="Approach">
+          <Chapter id="approach" index={indexOf('approach')} title="Approach">
             <ol className="relative space-y-4">
               {cs.approach.map((step, i) => (
                 <li key={step.title} className="flex gap-5 rounded-2xl border border-line bg-surface/60 p-5 sm:p-6">
@@ -194,33 +218,52 @@ function CaseStudy({ project, all }: { project: Project; all: Project[] }) {
             </div>
           </Chapter>
 
-          <Chapter id="results" index={4} title="Results">
-            <Suspense fallback={<Skeleton className="h-[440px] rounded-3xl" />}>
-              <ResultsChart chart={cs.chart} />
-            </Suspense>
-          </Chapter>
+          {cs.chart ? (
+            <Chapter id="results" index={indexOf('results')} title="Results">
+              <Suspense fallback={<Skeleton className="h-[440px] rounded-3xl" />}>
+                <ResultsChart chart={cs.chart} />
+              </Suspense>
+            </Chapter>
+          ) : (
+            cs.visuals?.length ? (
+              <Chapter id="results" index={indexOf('results')} title="What the dashboard shows">
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {cs.visuals.map((visual) => (
+                    <li key={visual} className="flex gap-4 rounded-2xl border border-line bg-surface/60 p-5">
+                      <ChartColumnBig aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-accent" />
+                      <p className="text-fg">{visual}</p>
+                    </li>
+                  ))}
+                </ul>
+              </Chapter>
+            ) : null
+          )}
 
-          <Chapter id="insights" index={5} title="Key insights">
-            <ul className="grid gap-4 md:grid-cols-2">
-              {cs.insights.map((insight) => (
-                <li key={insight} className="flex gap-4 rounded-2xl border border-line bg-surface/60 p-5">
-                  <Lightbulb aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-accent" />
-                  <p className="text-fg">{insight}</p>
-                </li>
-              ))}
-            </ul>
-          </Chapter>
+          {cs.insights?.length ? (
+            <Chapter id="insights" index={indexOf('insights')} title="Key insights">
+              <ul className="grid gap-4 md:grid-cols-2">
+                {cs.insights.map((insight) => (
+                  <li key={insight} className="flex gap-4 rounded-2xl border border-line bg-surface/60 p-5">
+                    <Lightbulb aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-accent" />
+                    <p className="text-fg">{insight}</p>
+                  </li>
+                ))}
+              </ul>
+            </Chapter>
+          ) : null}
 
-          <Chapter id="impact" index={6} title="Business impact">
-            <ul className="grid gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-3">
-              {cs.impact.map((m) => (
-                <li key={m.label} className="bg-surface p-6 sm:p-8">
-                  <p className="font-mono text-3xl font-semibold text-fg tabular sm:text-4xl">{m.value}</p>
-                  <p className="mt-2 text-sm text-muted">{m.label}</p>
-                </li>
-              ))}
-            </ul>
-          </Chapter>
+          {cs.impact?.length ? (
+            <Chapter id="impact" index={indexOf('impact')} title="Key figures">
+              <ul className="grid gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-3">
+                {cs.impact.map((m) => (
+                  <li key={m.label} className="bg-surface p-6 sm:p-8">
+                    <p className="font-mono text-3xl font-semibold text-fg tabular sm:text-4xl">{m.value}</p>
+                    <p className="mt-2 text-sm text-muted">{m.label}</p>
+                  </li>
+                ))}
+              </ul>
+            </Chapter>
+          ) : null}
 
           {/* Conversion + next project */}
           <Reveal className="grid gap-5 md:grid-cols-2">
@@ -242,7 +285,13 @@ function CaseStudy({ project, all }: { project: Project; all: Project[] }) {
                 <div className="mt-6">
                   <p className="text-2xl font-semibold transition-colors group-hover:text-accent">{next.title}</p>
                   <p className="mt-2 flex items-center gap-2 text-sm text-muted">
-                    <span className="font-mono text-accent">{next.keyMetric.value}</span> {next.keyMetric.label}
+                    {next.keyMetric ? (
+                      <>
+                        <span className="font-mono text-accent">{next.keyMetric.value}</span> {next.keyMetric.label}
+                      </>
+                    ) : (
+                      <span className="font-mono text-accent">{next.category}</span>
+                    )}
                     <ArrowUpRight aria-hidden="true" className="ml-auto size-5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </p>
                 </div>
@@ -275,7 +324,7 @@ export default function ProjectPage() {
           }
           onRetry={project.status === 'error' ? project.retry : undefined}
         >
-          <Button href="/#projects" variant="secondary" size="sm" leadingIcon={<ArrowLeft aria-hidden="true" className="size-4" />}>
+          <Button href="/projects" variant="secondary" size="sm" leadingIcon={<ArrowLeft aria-hidden="true" className="size-4" />}>
             All projects
           </Button>
         </ErrorState>

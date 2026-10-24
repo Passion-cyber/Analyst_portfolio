@@ -175,9 +175,9 @@
   transform: scaleX(1);
 }
 
-/* ── Custom utilities ─
-/* bg-grid, mask-radial and glow are reserved for the hero: no other section uses
-   background gradients or patterns (brand rule). */────────────────────────────────────────── */
+/* ── Custom utilities ──────────────────────────────────────────
+   bg-grid, mask-radial and glow are reserved for the hero: no other section uses
+   background gradients or patterns (brand rule). */
 @utility bg-grid {
   background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),

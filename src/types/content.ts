@@ -97,7 +97,7 @@ export interface SkillGroup {
   skills: Skill[]
 }
 
-export const PROJECT_CATEGORIES = ['Dashboards', 'Machine Learning', 'SQL Analysis', 'Data Cleaning'] as const
+export const PROJECT_CATEGORIES = ['Power BI', 'Excel', 'SQL Analysis', 'Machine Learning', 'Data Cleaning'] as const
 export type ProjectCategory = (typeof PROJECT_CATEGORIES)[number]
 
 export interface KeyMetric {
@@ -131,18 +131,22 @@ export interface ProjectDataset {
   name: string
   description: string
   source: string
-  /** Human readable size, e.g. "1.4M rows". */
-  size: string
-  timeframe: string
+  /** Human readable size, e.g. "1.4M rows". Omit when unknown. */
+  size?: string
+  timeframe?: string
 }
 
 export interface CaseStudy {
   problem: string
   dataset: ProjectDataset
   approach: { title: string; detail: string }[]
-  insights: string[]
-  impact: KeyMetric[]
-  chart: ProjectChart
+  /** What each dashboard visual shows. Rendered in Results when there is no chart data. */
+  visuals?: string[]
+  /** Optional sections are only rendered when present — never fill them with made-up numbers. */
+  insights?: string[]
+  /** Headline figures from the analysis. */
+  impact?: KeyMetric[]
+  chart?: ProjectChart
 }
 
 export interface Project {
@@ -153,9 +157,11 @@ export interface Project {
   year: number
   client: string
   role: string
-  duration: string
+  /** e.g. "3 weeks". Omit when unknown. */
+  duration?: string
   tools: string[]
-  keyMetric: KeyMetric
+  /** Headline number on the card and case study. Omit when there is no verified figure. */
+  keyMetric?: KeyMetric
   featured?: boolean
   /** Optional real screenshot. When omitted a generated data-viz thumbnail is drawn. */
   thumbnail?: ResponsiveImageSource

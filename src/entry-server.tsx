@@ -7,12 +7,13 @@ import { renderToString } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom/server'
 import { AppProviders, AppRoutes } from './AppRoutes'
 import HomePage from './pages/HomePage'
+import ProjectsPage from './pages/ProjectsPage'
 import ProjectPage from './pages/ProjectPage'
 import NotFoundPage from './pages/NotFoundPage'
 import { projects } from './content/projects'
-import { homeMeta, notFoundMeta, projectMeta, type PageMeta } from './lib/seo'
+import { homeMeta, notFoundMeta, projectMeta, projectsMeta, type PageMeta } from './lib/seo'
 
-const pages = { Home: HomePage, Project: ProjectPage, NotFound: NotFoundPage }
+const pages = { Home: HomePage, Projects: ProjectsPage, Project: ProjectPage, NotFound: NotFoundPage }
 
 export function render(url: string): string {
   return renderToString(
@@ -34,6 +35,7 @@ export interface PrerenderRoute {
 export function getPrerenderRoutes(siteUrl: string): PrerenderRoute[] {
   return [
     { url: '/', file: 'index.html', meta: homeMeta() },
+    { url: '/projects', file: 'projects/index.html', meta: projectsMeta() },
     ...projects.map((p) => ({ url: `/projects/${p.slug}`, file: `projects/${p.slug}/index.html`, meta: projectMeta(p, siteUrl) })),
     { url: '/404', file: '404.html', meta: notFoundMeta() },
   ]

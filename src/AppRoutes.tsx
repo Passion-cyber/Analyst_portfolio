@@ -6,6 +6,7 @@ import { ToastProvider } from '@/components/ui/Toast'
 
 export interface PageComponents {
   Home: ComponentType
+  Projects: ComponentType
   Project: ComponentType
   NotFound: ComponentType
 }
@@ -25,11 +26,12 @@ export function AppProviders({ children }: { children: ReactNode }) {
  * passes the same pages eagerly so it can render them to HTML.
  */
 export function AppRoutes({ pages }: { pages: PageComponents }) {
-  const { Home, Project, NotFound } = pages
+  const { Home, Projects, Project, NotFound } = pages
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Home />} />
+        <Route path="projects" element={<Projects />} />
         <Route path="projects/:slug" element={<Project />} />
         <Route path="*" element={<NotFound />} />
       </Route>
