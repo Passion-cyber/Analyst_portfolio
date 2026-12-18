@@ -4,6 +4,7 @@ import { motion, useMotionValue, useSpring } from 'motion/react'
 import { ArrowUpRight, ChartColumnBig } from 'lucide-react'
 import type { Project } from '@/types/content'
 import { useMediaQuery, usePrefersReducedMotion } from '@/hooks/useMediaQuery'
+import { cardHeadline } from '@/lib/project'
 import { GitHubIcon } from '@/components/ui/BrandIcons'
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage'
 import { ProjectThumbnail } from './ProjectThumbnail'
@@ -32,6 +33,7 @@ export function ProjectCard({ project }: { project: Project }) {
   }
 
   const caseStudyHref = `/projects/${project.slug}`
+  const headline = cardHeadline(project)
 
   return (
     <motion.article
@@ -65,10 +67,12 @@ export function ProjectCard({ project }: { project: Project }) {
         </h3>
         <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">{project.summary}</p>
 
-        <div className="mt-5 flex items-baseline gap-3 rounded-2xl border border-line bg-surface-2/60 px-4 py-3">
-          <span className="font-mono text-2xl font-semibold text-accent tabular">{project.keyMetric.value}</span>
-          <span className="text-sm leading-tight text-muted">{project.keyMetric.label}</span>
-        </div>
+        {headline && (
+          <div className="mt-5 flex items-baseline gap-3 rounded-2xl border border-line bg-surface-2/60 px-4 py-3">
+            <span className="font-mono text-2xl font-semibold text-accent tabular">{headline.value}</span>
+            <span className="text-sm leading-tight text-muted">{headline.label}</span>
+          </div>
+        )}
 
         <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Tools used">
           {project.tools.slice(0, 4).map((tool) => (

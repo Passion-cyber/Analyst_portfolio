@@ -20,7 +20,13 @@ export const homeMeta = (): PageMeta => ({
   path: '/',
 })
 
-export const projectMeta = (project: Project, siteUrl: string): PageMeta => ({
+export const projectsMeta = (): PageMeta => ({
+  title: `Projects · ${profile.name}`,
+  description: `Power BI dashboards and Excel reports by ${profile.name}, built on real-world datasets — with the data, approach and findings for each.`,
+  path: '/projects',
+})
+
+export const projectMeta =(project: Project, siteUrl: string): PageMeta => ({
   title: `${project.title} — Case study · ${profile.name}`,
   description: project.summary,
   path: `/projects/${project.slug}`,

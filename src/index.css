@@ -175,9 +175,9 @@
   transform: scaleX(1);
 }
 
-/* ── Custom utilities ─
-/* bg-grid, mask-radial and glow are reserved for the hero: no other section uses
-   background gradients or patterns (brand rule). */────────────────────────────────────────── */
+/* ── Custom utilities ──────────────────────────────────────────
+   bg-grid, mask-radial and glow are reserved for the hero: no other section uses
+   background gradients or patterns (brand rule). */
 @utility bg-grid {
   background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
@@ -189,6 +189,18 @@
 
 @utility mask-radial {
   mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+/* Feathers all four edges of the hero visual so the canvas never shows a hard rectangle. */
+@utility mask-feather {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, black 18%, black 82%, transparent),
+    linear-gradient(to bottom, transparent, black 14%, black 80%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, black 18%, black 82%, transparent),
+    linear-gradient(to bottom, transparent, black 14%, black 80%, transparent);
+  mask-composite: intersect;
 }
 
 @utility skeleton {

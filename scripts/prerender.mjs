@@ -4,7 +4,7 @@
  * 1. `vite build` produces the browser bundle and dist/index.html (template).
  * 2. `vite build --ssr src/entry-server.tsx` produces a Node renderer in dist-ssr/.
  * 3. This script renders every route to HTML, fills its <head> tags, and writes
- *    dist/index.html, dist/projects/<slug>/index.html and dist/404.html.
+ *    dist/index.html, dist/projects/index.html, dist/projects/<slug>/index.html and dist/404.html.
  *
  * The browser then hydrates the HTML instead of rendering from scratch, so the
  * hero paints before any JavaScript runs and every case study has its own

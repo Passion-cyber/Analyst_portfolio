@@ -1,10 +1,5 @@
 import type { HeroKpi, NavLink, Profile } from '@/types/content'
 
-/**
- * ✏️ PLACEHOLDER CONTENT — replace with real details.
- * Personal details, contact handles and links used across the site, the
- * <head> meta tags and the Person structured data (JSON-LD).
- */
 export const profile: Profile = {
   name: 'John Tochukwu Emmanuel',
   firstName: 'Tochukwu',
@@ -26,8 +21,8 @@ export const profile: Profile = {
     webp: '/images/portrait.webp',
     src: '/images/portrait.jpg',
     alt: 'Portrait of John Tochukwu Emmanuel, Data Analyst',
-    width: 470,
-    height: 587,
+    width: 600,
+    height: 750,
   },
   cvUrl: '/cv/John-Tochukwu-Emmanuel-Data-Analyst-CV.pdf',
   email: 'tochukwujohn14@gmail.com',
@@ -48,6 +43,13 @@ export const profile: Profile = {
     'Data Visualization',
     'Business Intelligence',
   ],
+}
+
+/** Credit for the developer who built the site, shown at the very bottom of the footer. */
+export const developer = {
+  name: 'Franklyn',
+  whatsapp: '2349069405382', 
+  message: "Hi Franklyn, I just saw John Tochukwu Emmanuel's portfolio and loved it. I'd like you to build a website for me too!",
 }
 
 /** ✏️ The two glass KPI cards floating over the hero chart (desktop/tablet). */

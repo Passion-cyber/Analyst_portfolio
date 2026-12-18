@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowUp, ArrowUpRight, Mail } from 'lucide-react'
-import { navLinks, profile } from '@/content/profile'
+import { ArrowUp, ArrowUpRight, Heart, Mail } from 'lucide-react'
+import { developer, navLinks, profile } from '@/content/profile'
 import { Container } from '@/components/ui/Section'
 import { GitHubIcon, LinkedInIcon, WhatsAppIcon } from '@/components/ui/BrandIcons'
 import { Logo } from './Logo'
@@ -78,9 +78,27 @@ export function Footer() {
           <p>
             © {year} {profile.name}. All rights reserved.
           </p>
-          <a href="#top" className="inline-flex items-center gap-2 transition-colors hover:text-fg">
-            Back to top <ArrowUp aria-hidden="true" className="size-4" />
-          </a>
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            <a href="#top" className="inline-flex items-center gap-2 transition-colors hover:text-fg">
+              Back to top <ArrowUp aria-hidden="true" className="size-4" />
+            </a>
+            <p className="mt-2 inline-flex items-center gap-1 text-[11px]">
+              Made with
+              <Heart aria-hidden="true" className="size-3 animate-pulse fill-red-500 text-red-500" />
+              <span className="sr-only">love</span>
+              by
+              <a
+                href={`https://wa.me/${developer.whatsapp}?text=${encodeURIComponent(developer.message)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-muted transition-colors hover:text-accent"
+              >
+                {developer.name}
+                <WhatsAppIcon size={11} />
+                <span className="sr-only">(chat on WhatsApp)</span>
+              </a>
+            </p>
+          </div>
         </div>
       </Container>
     </footer>
