@@ -27,7 +27,7 @@ export function About() {
           {/* Corner brackets — a "viewfinder" nod to focusing on what matters in the data */}
           <span aria-hidden="true" className="absolute -top-3 -left-3 size-10 rounded-tl-2xl border-t-2 border-l-2 border-accent" />
           <span aria-hidden="true" className="absolute -right-3 -bottom-3 size-10 rounded-br-2xl border-r-2 border-b-2 border-accent" />
-          <div className="absolute -right-4 bottom-10 rounded-2xl border border-line-strong bg-surface/90 px-4 py-3 shadow-card backdrop-blur-xl sm:-right-8">
+          <div className="absolute -left-4 bottom-16 rounded-2xl border border-line-strong bg-surface/90 px-4 py-3 shadow-card backdrop-blur-xl sm:-left-8">
             <p className="font-mono text-3xl font-semibold text-accent tabular">
               {highlight ? `${highlight.value}${highlight.suffix ?? ''}` : '—'}
             </p>
